@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "Smart Campus API",
+    "_postman_id": "smart-campus-5cosc022w",
+    "description": "All endpoints for the 5COSC022W Smart Campus JAX-RS API. Base URL = {{baseUrl}}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "Discovery — GET /",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}", "host": ["{{baseUrl}}"] } }
+    },
+
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "List rooms — GET /rooms",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/rooms", "host": ["{{baseUrl}}"], "path": ["rooms"] } }
+        },
+        {
+          "name": "Get room — GET /rooms/LIB-301",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/rooms/LIB-301", "host": ["{{baseUrl}}"], "path": ["rooms", "LIB-301"] } }
+        },
+        {
+          "name": "Create room — POST /rooms",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id\": \"LAB-202\",\n  \"name\": \"AI Lab\",\n  \"capacity\": 25\n}" },
+            "url": { "raw": "{{baseUrl}}/rooms", "host": ["{{baseUrl}}"], "path": ["rooms"] }
+          }
+        },
+        {
+          "name": "Delete empty room — DELETE /rooms/LAB-202",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/rooms/LAB-202", "host": ["{{baseUrl}}"], "path": ["rooms", "LAB-202"] } }
+        },
+        {
+          "name": "Delete non-empty room (409) — DELETE /rooms/LIB-301",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/rooms/LIB-301", "host": ["{{baseUrl}}"], "path": ["rooms", "LIB-301"] } }
+        },
+        {
+          "name": "Get missing room (404) — GET /rooms/NOPE",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/rooms/NOPE", "host": ["{{baseUrl}}"], "path": ["rooms", "NOPE"] } }
+        }
+      ]
+    },
+
+    {
+      "name": "Sensors",
+      "item": [
+        {
+          "name": "List sensors — GET /sensors",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/sensors", "host": ["{{baseUrl}}"], "path": ["sensors"] } }
+        },
+        {
+          "name": "Filter sensors by type — GET /sensors?type=CO2",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sensors?type=CO2",
+              "host": ["{{baseUrl}}"],
+              "path": ["sensors"],
+              "query": [{ "key": "type", "value": "CO2" }]
+            }
+          }
+        },
+        {
+          "name": "Get sensor — GET /sensors/TEMP-001",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/sensors/TEMP-001", "host": ["{{baseUrl}}"], "path": ["sensors", "TEMP-001"] } }
+        },
+        {
+          "name": "Create sensor — POST /sensors",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id\": \"LIGHT-001\",\n  \"type\": \"Lighting\",\n  \"status\": \"ACTIVE\",\n  \"currentValue\": 0,\n  \"roomId\": \"LIB-301\"\n}" },
+            "url": { "raw": "{{baseUrl}}/sensors", "host": ["{{baseUrl}}"], "path": ["sensors"] }
+          }
+        },
+        {
+          "name": "Create sensor — bad room (422) POST /sensors",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"Temperature\",\n  \"status\": \"ACTIVE\",\n  \"roomId\": \"NOPE-999\"\n}" },
+            "url": { "raw": "{{baseUrl}}/sensors", "host": ["{{baseUrl}}"], "path": ["sensors"] }
+          }
+        },
+        {
+          "name": "Create sensor — wrong content type (415) POST /sensors",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "text/plain" }],
+            "body": { "mode": "raw", "raw": "this is not json" },
+            "url": { "raw": "{{baseUrl}}/sensors", "host": ["{{baseUrl}}"], "path": ["sensors"] }
+          }
+        },
+        {
+          "name": "Delete sensor — DELETE /sensors/LIGHT-001",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/sensors/LIGHT-001", "host": ["{{baseUrl}}"], "path": ["sensors", "LIGHT-001"] } }
+        }
+      ]
+    },
+
+    {
+      "name": "Sensor Readings (sub-resource)",
+      "item": [
+        {
+          "name": "List readings — GET /sensors/TEMP-001/readings",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/sensors/TEMP-001/readings", "host": ["{{baseUrl}}"], "path": ["sensors", "TEMP-001", "readings"] } }
+        },
+        {
+          "name": "Add reading — POST /sensors/TEMP-001/readings",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"value\": 22.4\n}" },
+            "url": { "raw": "{{baseUrl}}/sensors/TEMP-001/readings", "host": ["{{baseUrl}}"], "path": ["sensors", "TEMP-001", "readings"] }
+          }
+        },
+        {
+          "name": "Add reading to MAINTENANCE sensor (403) — POST /sensors/OCC-001/readings",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"value\": 1\n}" },
+            "url": { "raw": "{{baseUrl}}/sensors/OCC-001/readings", "host": ["{{baseUrl}}"], "path": ["sensors", "OCC-001", "readings"] }
+          }
+        },
+        {
+          "name": "Add reading to missing sensor (404) — POST /sensors/NOPE/readings",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"value\": 1\n}" },
+            "url": { "raw": "{{baseUrl}}/sensors/NOPE/readings", "host": ["{{baseUrl}}"], "path": ["sensors", "NOPE", "readings"] }
+          }
+        }
+      ]
+    }
+  ]
+}
